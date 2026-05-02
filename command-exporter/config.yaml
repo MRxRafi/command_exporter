@@ -1,0 +1,27 @@
+server:
+  port: 9119
+  metrics_path: "/metrics"
+
+profiles:
+  - name: "check_disk_usage"
+    description: "Porcentaje de uso del disco en root"
+    command: "df"
+    args: ["/", "--output=pcent"]
+    metric_name: "system_disk_usage_percent"
+    metric_type: "gauge"
+    timeout: "2s"
+    output_parsing:
+      type: "regex"
+      regex: '(\d+)%'
+    labels:
+      mount: "root"
+
+  - name: "check_service_status"
+    description: "Estado del servicio (1=running, 0=stopped)"
+    command: "systemctl"
+    args: ["is-active", "ssh"]
+    metric_name: "service_ssh_active"
+    metric_type: "gauge"
+    timeout: "1s"
+    output_parsing:
+      type: "exit_code"
